@@ -17,7 +17,7 @@ use crate::ui::theme::{self, cur, faded, font_body, font_caption, font_md, font_
 use crate::ui::widgets;
 use gpui::{
     div, prelude::FluentBuilder, px, AppContext, Context, Div, ElementId, Entity, FontWeight,
-    InteractiveElement, MouseButton, ParentElement, SharedString, Stateful,
+    Hsla, InteractiveElement, MouseButton, ParentElement, SharedString, Stateful,
     StatefulInteractiveElement, Styled, WeakEntity, Window,
 };
 use rust_decimal::Decimal;
@@ -964,7 +964,8 @@ fn row_h(label: &'static str, h: f32) -> Div {
         )
 }
 
-/// 买/卖切换大按钮：选中侧涨/跌色实心 + on_fill 文字，未选中 btn_idle 底。
+/// 买/卖切换大按钮：选中侧涨/跌色实心 + on_fill 文字；未选中侧极淡语义底
+/// （faded(color, TINT_FILL)）+ 语义色描边，两侧始终色彩编码可分辨方向。
 /// （egui 版选中色有 animate_bool 渐变；GPUI 与胶囊页签同理由改为静态填充）
 fn side_btn(on: bool, side: Side, market: Market, tag: &'static str) -> Stateful<Div> {
     let t = cur();
@@ -984,14 +985,25 @@ fn side_btn(on: bool, side: Side, market: Market, tag: &'static str) -> Stateful
         .flex()
         .items_center()
         .justify_center()
-        .bg(if on { color } else { t.btn_idle })
+        // 选中：语义实色填充；未选中：极淡语义底 + 语义色描边——两侧始终
+        // 色彩编码（买偏绿/卖偏红），未选中也可一眼分辨。文字在未选中态
+        // 仍用 t.text（高对比），淡底 TINT_FILL 不影响其对比度达标
+        // 两分支统一 Hsla（faded 返回 Hsla，选中分支的 color 是 Rgba 需转换，
+        // 否则 if/else 类型不一致）
+        .bg(if on { Hsla::from(color) } else { faded(color, theme::TINT_FILL) })
+        .border_1()
+        .border_color(if on {
+            gpui::transparent_black()
+        } else {
+            faded(color, 0.45)
+        })
         .text_size(font_md())
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(if on { t.on_fill } else { t.text })
         .whitespace_nowrap()
         .cursor_pointer()
         .active(|s| s.opacity(0.85))
-        .when(!on, |d| d.hover(|s| s.bg(t.row_hover)))
+        .when(!on, |d| d.hover(|s| s.bg(faded(color, theme::TINT_SOFT))))
         .child(txt)
 }
 

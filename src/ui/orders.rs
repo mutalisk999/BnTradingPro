@@ -270,7 +270,9 @@ fn header_row(cols: &[Col], labels: &[&'static str], tips: &[&'static str]) -> D
         .flex_row()
         .items_center()
         .border_b_1()
-        .border_color(faded(t.border, 0.6));
+        // FADE_BORDER token（原裸 0.6）：theme 注释明确「0.6 的零散用法并入此档」，
+        // 表头下边线与全应用分隔线同源
+        .border_color(faded(t.border, theme::FADE_BORDER));
     for (i, (c, l)) in cols.iter().zip(labels).enumerate() {
         h = h.child(head_cell(("head", i), l, c, Some(tips[i]).filter(|s| !s.is_empty())));
     }

@@ -1133,7 +1133,9 @@ impl BnApp {
             div()
                 .w(px(1.0))
                 .h(px(16.0))
-                .bg(theme::faded(t.border, 0.7))
+                // 走 FADE_BORDER token（原为裸 0.7）：分隔线淡化档单一事实源，
+                // 与 widgets::separator / 卡片描边 / 页头分隔同源
+                .bg(theme::faded(t.border, theme::FADE_BORDER))
         };
         right = right
             .child(widgets::status_light_ok(

@@ -631,7 +631,21 @@ pub fn glyph_button(
 
 // ---------- 卡片 / 表单行 ----------
 
-/// 卡片容器：圆角 + 细边框 + 内边距（内容子元素由调用方 .child 追加）
+/// 卡片/浮层统一的柔和投影：深色重、浅色轻（与 draw_toast 的 shadow_a
+/// 同一分档逻辑）。卡片仅出现在资产/设置/帮助/下单/解锁等非高频数据页，
+/// 投影强化「卡片浮于工作面之上」的分层（theme 色板注释明确追求的层次），
+/// 不会给高频盘口/成交表添视觉噪声
+pub fn soft_shadow() -> Vec<BoxShadow> {
+    let a = if is_light() { 22.0 / 255.0 } else { 64.0 / 255.0 };
+    vec![BoxShadow {
+        color: hsla(0.0, 0.0, 0.0, a),
+        offset: point(px(0.0), px(2.0)),
+        blur_radius: px(10.0),
+        spread_radius: px(0.0),
+    }]
+}
+
+/// 卡片容器：圆角 + 细边框 + 内边距 + 柔和投影（内容子元素由调用方 .child 追加）
 pub fn card() -> gpui::Div {
     let t = cur();
     div()
@@ -640,6 +654,8 @@ pub fn card() -> gpui::Div {
         .border_1()
         .border_color(faded(t.border, theme::FADE_BORDER))
         .rounded(px(crate::ui::theme::R_LG))
+        // 柔和投影：与边框共同承担「卡片浮起」的层次（见 soft_shadow 注释）
+        .shadow(soft_shadow())
         .px(px(theme::SPACE_XL))
         .py(px(theme::SPACE_LG))
         .my(px(theme::SPACE_SM))
@@ -739,13 +755,17 @@ pub fn row_label(text: impl Into<SharedString>, w: f32) -> gpui::Div {
         .child(text.into())
 }
 
-/// 区块小标题
+/// 区块小标题：转大写作区块标记。本 GPUI 版无字距（letter-spacing）样式，
+/// 大写是唯一不依赖字距、又能让小标题读起来像"刻意分区标记"的手法。
+/// CJK 字符 to_uppercase 无变化——中文界面不受影响，仅英文标题（如
+/// Favorites/All → FAVORITES/ALL）呈现为区块式大写
 pub fn section(label: impl Into<SharedString>) -> gpui::Div {
+    let label: SharedString = label.into();
     div()
         .text_size(font_sm())
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(cur().text_dim)
-        .child(label.into())
+        .child(SharedString::from(label.to_uppercase()))
 }
 
 /// 表格/卡片内的小标签文字
@@ -756,7 +776,11 @@ pub fn card_label(label: impl Into<SharedString>) -> gpui::Div {
         .child(label.into())
 }
 
-/// 表格数值单元格：右对齐 + 等宽字体（价格/数量/金额/盈亏列通用）
+/// 表格数值单元格：右对齐 + 等宽字体 + MEDIUM 字重（价格/数量/金额/盈亏列通用）。
+/// 数字走 500 字重：表头是 font_sm+text_dim 的弱化辅助文字，数据数字提一档
+/// 字重后主次层级拉开（数字是表格的信息主体）。等宽字体下 500 与 400 的
+/// 字形推进宽相同——列不重排、小数点纵向对齐不变；字号/字色不动，
+/// WCAG 对比度与行高预算均不受影响
 pub fn num_cell(txt: impl Into<SharedString>, color: Option<Rgba>) -> gpui::Div {
     let t = cur();
     div()
@@ -764,6 +788,7 @@ pub fn num_cell(txt: impl Into<SharedString>, color: Option<Rgba>) -> gpui::Div 
         .justify_end()
         .font_family(crate::ui::theme::FONT_MONO)
         .text_size(font_md())
+        .font_weight(FontWeight::MEDIUM)
         .text_color(color.unwrap_or(t.text))
         .whitespace_nowrap()
         .child(txt.into())

@@ -956,7 +956,9 @@ pub fn header(app: &mut BnApp, cx: &mut Context<BnApp>) -> Div {
         div()
             .w(px(1.0))
             .h(px(14.0))
-            .bg(t.border)
+            // 与全应用分隔线统一走 faded(border, FADE_BORDER)：页头分隔原为
+            // 实色 border，比顶栏/卡片/separator 的淡化分隔更硬，视觉不齐
+            .bg(faded(t.border, theme::FADE_BORDER))
             .flex_shrink_0()
     };
     // 统计项 = 紧凑 [标签 + 值] 横向对，格间细分隔线收束视线
