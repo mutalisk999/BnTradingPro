@@ -632,9 +632,10 @@ pub fn glyph_button(
 // ---------- 卡片 / 表单行 ----------
 
 /// 卡片/浮层统一的柔和投影：深色重、浅色轻（与 draw_toast 的 shadow_a
-/// 同一分档逻辑）。卡片仅出现在资产/设置/帮助/下单/解锁等非高频数据页，
-/// 投影强化「卡片浮于工作面之上」的分层（theme 色板注释明确追求的层次），
-/// 不会给高频盘口/成交表添视觉噪声
+/// 同一分档逻辑）。卡片用于资产/设置/帮助/解锁等页及下单面板的类型卡；
+/// 后者虽随行情以 ~100ms 重绘，但投影是静态样式、无逐帧开销。投影强化
+/// 「卡片浮于工作面之上」的分层（theme 色板注释明确追求的层次），且不
+/// 铺到高频的盘口/成交表行上（那里用裸 div 行、不经 card()）
 pub fn soft_shadow() -> Vec<BoxShadow> {
     let a = if is_light() { 22.0 / 255.0 } else { 64.0 / 255.0 };
     vec![BoxShadow {
@@ -1110,5 +1111,21 @@ mod tests {
     fn compact_formatting_reads_global_default() {
         // 默认全局为 ZH 且无测试再改动它：fmt_compact 包装层稳走 ZH 分支
         assert_eq!(fmt_compact(34_500.0), "3.5万");
+    }
+
+    #[test]
+    fn soft_shadow_alpha_darker_in_dark_mode() {
+        // 柔和投影按主题分 alpha：深色主题投影更重、浅色更轻（与 backdrop
+        // 同一结构，对齐 theme::backdrop_alpha_per_theme_mode 的测试标准）。
+        // 走 theme_lock 串行化并恢复 dark 基线——soft_shadow 读全局 MODE，
+        // 不加锁会污染其它并行用例
+        let _lock = theme::theme_lock();
+        theme::set_mode_str("light");
+        let light_a = soft_shadow()[0].color.a;
+        theme::set_mode_str("dark");
+        let dark_a = soft_shadow()[0].color.a;
+        assert!(dark_a > light_a, "深色投影 alpha 应大于浅色 ({dark_a} vs {light_a})");
+        // 两档都应是有效的半透明值（避免全透明=无投影或越界）
+        assert!(light_a > 0.0 && dark_a < 1.0);
     }
 }

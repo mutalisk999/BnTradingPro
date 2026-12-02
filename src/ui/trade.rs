@@ -986,8 +986,9 @@ fn side_btn(on: bool, side: Side, market: Market, tag: &'static str) -> Stateful
         .items_center()
         .justify_center()
         // 选中：语义实色填充；未选中：极淡语义底 + 语义色描边——两侧始终
-        // 色彩编码（买偏绿/卖偏红），未选中也可一眼分辨。文字在未选中态
-        // 仍用 t.text（高对比），淡底 TINT_FILL 不影响其对比度达标
+        // 色彩编码（买偏绿/卖偏红），未选中也可一眼分辨。未选中态文字取
+        // t.text（而非淡底色本身）：前景与 TINT_FILL(0.10) 极淡底的对比
+        // 由 t.text↔panel 决定，与无底时同级，故不改变既有达标前景对比。
         // 两分支统一 Hsla（faded 返回 Hsla，选中分支的 color 是 Rgba 需转换，
         // 否则 if/else 类型不一致）
         .bg(if on { Hsla::from(color) } else { faded(color, theme::TINT_FILL) })
@@ -995,6 +996,8 @@ fn side_btn(on: bool, side: Side, market: Market, tag: &'static str) -> Stateful
         .border_color(if on {
             gpui::transparent_black()
         } else {
+            // 未选中语义描边：介于 TINT_SOFT(0.22) 与 badge 描边(0.85) 之间，
+            // 取 0.45 使描边可辨方向又不喧宾夺主（描边为装饰非文字，不计对比度档）
             faded(color, 0.45)
         })
         .text_size(font_md())
