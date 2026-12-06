@@ -102,7 +102,7 @@ UI (GPUI entity, GPU-rendered)               Background engine (dedicated tokio 
 ## Testing
 
 ```powershell
-cargo test          # 93 unit tests: signature vectors, quantization boundaries, vault round-trip, WS message parsing, theme tokens, text-field editing, flash highlighting, etc.
+cargo test          # 94 unit tests: signature vectors, quantization boundaries, vault round-trip, WS message parsing, theme tokens, text-field editing, flash highlighting, etc.
 cargo clippy --all-targets -- -D warnings
 ```
 

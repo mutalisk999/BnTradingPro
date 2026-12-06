@@ -102,7 +102,7 @@ UI（GPUI Entity，GPU 渲染）             后台引擎（独立 tokio 运行�
 ## 测试
 
 ```powershell
-cargo test          # 93 个单元测试：签名向量、量化边界、vault 回环、WS 消息解析、主题 token、编辑控件与闪烁高亮等
+cargo test          # 94 个单元测试：签名向量、量化边界、vault 回环、WS 消息解析、主题 token、编辑控件与闪烁高亮等
 cargo clippy --all-targets -- -D warnings
 ```
 
