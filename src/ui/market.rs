@@ -699,8 +699,20 @@ fn show_book_group(window: &mut Window, app: &mut BnApp, cx: &mut Context<BnApp>
                 // 数值标签用等宽字体：四档数字小数点纵向成列
                 .font_family(theme::FONT_MONO)
                 .text_color(if selected { t.accent } else { t.text_dim })
-                // 选中态 accent 淡底：与有效期 chips / 页签同一套选中语言
-                .when(selected, |d| d.bg(faded(t.accent, theme::TINT_FILL)))
+                // 选中态 accent 淡底 + accent 描边 + 半粗：原仅 TINT_FILL(0.10) 淡底
+                // 在浅色主题（accent=暖金）下几乎不可见；补描边与字重后一眼可辨当前档。
+                // 无条件 1px 描边（未选中透明）：选中/未选中间无宽度抖动。
+                // mono 字体下 SEMIBOLD 与 REGULAR 推进宽相同，不撑破固定 btn_w
+                .border_1()
+                .border_color(if selected {
+                    faded(t.accent, theme::TINT_SOFT)
+                } else {
+                    gpui::transparent_black()
+                })
+                .when(selected, |d| {
+                    d.bg(faded(t.accent, theme::TINT_FILL))
+                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                })
                 .when(!selected, |d| d.hover(|s| s.bg(t.row_hover)))
                 .cursor_pointer()
                 .on_click(cx.listener(move |app: &mut BnApp, _, _, cx| {
