@@ -403,6 +403,32 @@ fn finish_btn(base: Stateful<gpui::Div>, enabled: bool) -> Stateful<gpui::Div> {
         .when(enabled, |d| d.cursor_pointer().active(|s| s.opacity(0.85)))
 }
 
+/// 行内填充 chip（hug 宽、无边框、小字、hover 变底）：与比例行的分段 chip
+/// 同一套视觉语言——都是"点一下把值填进输入框"的轻量操作（价格行的
+/// 买一/卖一/最新、杠杆行等）。比例行用 flex_1 均分满行，本 chip 与输入框
+/// 共处一行故取 hug 宽；两者底色/字色/hover 一致，成一组协调的填充动作
+pub fn chip_fill(
+    id: impl Into<ElementId>,
+    text: impl Into<SharedString>,
+) -> Stateful<gpui::Div> {
+    let t = cur();
+    div()
+        .id(id)
+        .h(px(18.0))
+        .px(px(theme::SPACE_MD))
+        .rounded(px(crate::ui::theme::R_SM))
+        .flex()
+        .items_center()
+        .justify_center()
+        .text_size(font_sm())
+        .text_color(t.text_dim)
+        .whitespace_nowrap()
+        .cursor_pointer()
+        .hover(|s| s.bg(t.row_hover))
+        .active(|s| s.opacity(0.85))
+        .child(text.into())
+}
+
 // ---------- 胶囊页签 ----------
 
 /// 胶囊页签：激活态 accent 淡填充 + accent 文字，未激活透明 + 暗文字。

@@ -890,7 +890,10 @@ impl TradeFields {
             callback_rate: mk(cx, "cb_rate_in", "百分比"),
             tp: mk(cx, "tp_in", "触发价"),
             sl: mk(cx, "sl_in", "触发价"),
-            leverage: mk(cx, "lev_in", "杠杆倍数"),
+            // 占位用简短区间提示而非"杠杆倍数"：后者 EN 为 "Leverage"，既与
+            // 行标签重复又在窄输入框内截断成 "Levera"；"1-125" 双语一致、
+            // 短到不截断，还顺带提示合法区间
+            leverage: mk(cx, "lev_in", "1-125"),
         }
     }
 
@@ -1341,7 +1344,7 @@ pub fn panel(app: &mut BnApp, window: &mut Window, cx: &mut Context<BnApp>) -> D
         if px_vis.0 {
             if let Some(p) = bid_px {
                 price_row = price_row.child(
-                    widgets::btn_ghost("px_bid", tr("买一"), true)
+                    widgets::chip_fill("px_bid", tr("买一"))
                         .tooltip(move |_, cx| {
                             widgets::tooltip_view(tr("点击填入下单价格").to_string(), cx)
                         })
@@ -1355,7 +1358,7 @@ pub fn panel(app: &mut BnApp, window: &mut Window, cx: &mut Context<BnApp>) -> D
         if px_vis.1 {
             if let Some(p) = ask_px {
                 price_row = price_row.child(
-                    widgets::btn_ghost("px_ask", tr("卖一"), true)
+                    widgets::chip_fill("px_ask", tr("卖一"))
                         .tooltip(move |_, cx| {
                             widgets::tooltip_view(tr("点击填入下单价格").to_string(), cx)
                         })
@@ -1369,7 +1372,7 @@ pub fn panel(app: &mut BnApp, window: &mut Window, cx: &mut Context<BnApp>) -> D
         if px_vis.2 {
             if let Some(p) = last_px {
                 price_row = price_row.child(
-                    widgets::btn_ghost("px_last", tr("最新"), true)
+                    widgets::chip_fill("px_last", tr("最新"))
                         .tooltip(move |_, cx| {
                             widgets::tooltip_view(tr("点击填入下单价格").to_string(), cx)
                         })
